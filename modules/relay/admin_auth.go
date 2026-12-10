@@ -14,6 +14,13 @@ var (
 	adminTokens  = make(map[string]time.Time)
 )
 
+// adminCookieDomain mengembalikan Domain cookie admin dari env ADMIN_COOKIE_DOMAIN.
+// Tanpa ini cookie bersifat host-only (ai.praktik.web.id) sehingga tidak pernah
+// terkirim ke dashboard di pulse.praktik.web.id -> login selalu gagal.
+func adminCookieDomain() string {
+	return strings.TrimSpace(os.Getenv("ADMIN_COOKIE_DOMAIN"))
+}
+
 func (s *RelayServer) handleAdminLogin(w http.ResponseWriter, r *http.Request) {
 	if r.Method == "OPTIONS" {
 		s.writeJSON(w, http.StatusOK, map[string]string{"status": "ok"})
@@ -61,6 +68,7 @@ func (s *RelayServer) handleAdminLogin(w http.ResponseWriter, r *http.Request) {
 		Name:     "relay_admin_token",
 		Value:    token,
 		Path:     "/",
+		Domain:   adminCookieDomain(),
 		HttpOnly: true,
 		SameSite: http.SameSiteLaxMode,
 		Secure:   r.TLS != nil,
@@ -87,6 +95,7 @@ func (s *RelayServer) handleAdminLogout(w http.ResponseWriter, r *http.Request) 
 		Name:     "relay_admin_token",
 		Value:    "",
 		Path:     "/",
+		Domain:   adminCookieDomain(),
 		HttpOnly: true,
 		SameSite: http.SameSiteLaxMode,
 		Secure:   r.TLS != nil,

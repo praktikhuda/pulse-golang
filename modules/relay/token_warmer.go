@@ -230,6 +230,10 @@ func (tw *TokenWarmer) refreshAccountToken(accountID string) (string, error) {
 }
 
 func (tw *TokenWarmer) WarmAll() {
+	if tw.cm == nil {
+		// Tanpa ConfigManager tidak ada akun untuk dihangatkan.
+		return
+	}
 	accounts := tw.cm.GetAllAccounts()
 	for id, acc := range accounts {
 		if !acc.IsActive {

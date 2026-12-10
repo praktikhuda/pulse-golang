@@ -49,6 +49,8 @@ desktop.ini
 *.swp
 *.swo
 *~
-.pheee/
+# .pheee/ WAJIB di-commit: AGENTS.md mewajibkan agent membacanya.
+# Jangan di-ignore, kalau tidak protokol masuk tidak bisa dipenuhi.
+# File rahasia tetap dikecualikan lewat aturan lain (.env, credentials.json).
 
 credentials.json

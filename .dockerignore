@@ -1,0 +1,22 @@
+# Build context hygiene
+.git
+.gitignore
+.pheee
+.env
+.env.*
+!.env.example
+credentials.json
+*.md
+!README.md
+bin/
+build/
+dist/
+tmp/
+.tmp/
+*.log
+logs/
+*.test
+*.out
+coverage.*
+Dockerfile
+.dockerignore

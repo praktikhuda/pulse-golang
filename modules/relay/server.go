@@ -137,14 +137,35 @@ Model   : groq/qwen/qwen3.8-27b</pre>
 	})
 }
 
+// configReady melaporkan apakah ConfigManager tersedia (kredensial berhasil dimuat).
+// Dipakai handler agar tidak nil-panic saat credentials.json hilang/rusak.
+func (s *RelayServer) configReady() bool { return s.cm != nil }
+
+// requireConfig menulis error 503 dan mengembalikan false bila config tidak siap.
+func (s *RelayServer) requireConfig(w http.ResponseWriter) bool {
+	if s.configReady() {
+		return true
+	}
+	s.writeError(w, http.StatusServiceUnavailable, "config_unavailable",
+		"Kredensial akun tidak termuat (credentials.json hilang/rusak). Gateway tidak dapat melayani model.")
+	return false
+}
+
 func (s *RelayServer) handleHealth(w http.ResponseWriter, r *http.Request) {
 	status := map[string]any{
-		"status":          "ok",
-		"service":         "antigravity-relay-gateway",
-		"version":         "1.0.0",
-		"timestamp":       time.Now().Format(time.RFC3339),
-		"default_account": s.cm.GetDefaultAccountID(),
-		"warmer_status":   s.tw.GetStatus(),
+		"status":    "ok",
+		"service":   "antigravity-relay-gateway",
+		"version":   "1.0.0",
+		"timestamp": time.Now().Format(time.RFC3339),
+	}
+	if s.cm != nil {
+		status["default_account"] = s.cm.GetDefaultAccountID()
+	} else {
+		status["status"] = "degraded"
+		status["error"] = "credentials_not_loaded"
+	}
+	if s.tw != nil {
+		status["warmer_status"] = s.tw.GetStatus()
 	}
 
 	w.Header().Set("Content-Type", "application/json")
@@ -160,6 +181,9 @@ func (s *RelayServer) handleModels(w http.ResponseWriter, r *http.Request) {
 		scope = r.URL.Query().Get("provider")
 	}
 
+	if !s.requireConfig(w) {
+		return
+	}
 	accounts := s.cm.GetAllAccounts()
 	var data []ModelInfo
 	now := time.Now().Unix()
@@ -309,6 +333,10 @@ func (s *RelayServer) handleChatCompletions(w http.ResponseWriter, r *http.Reque
 	}
 	if scope == "" {
 		scope = r.URL.Query().Get("provider")
+	}
+
+	if !s.requireConfig(w) {
+		return
 	}
 
 	// 1. Route Account, Model & Provider Engine

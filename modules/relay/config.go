@@ -148,7 +148,12 @@ func loadDotEnv(paths ...string) {
 				val := strings.TrimSpace(parts[1])
 				val = strings.Trim(val, `"'`)
 				if key != "" && val != "" {
-					_ = os.Setenv(key, val)
+					// JANGAN menimpa env yang sudah di-set proses induk (Swarm/env_file).
+					// Tanpa guard ini, APP_PORT dari .env relay menimpa port container
+					// sehingga published port 8088 tidak pernah cocok.
+					if _, exists := os.LookupEnv(key); !exists {
+						_ = os.Setenv(key, val)
+					}
 				}
 			}
 		}
