@@ -45,7 +45,7 @@ COPY --from=builder /out/pulse-api /app/pulse-api
 # Migrasi SQL ikut disalin agar AUTO_MIGRATE bisa jalan di container
 COPY --from=builder /src/internal/database/migration /app/internal/database/migration
 
-RUN chmod +x /app/pulse-api && chown -R appuser:appuser /app
+RUN mkdir -p /app/data && chmod +x /app/pulse-api && chown -R appuser:appuser /app
 
 USER appuser
 
