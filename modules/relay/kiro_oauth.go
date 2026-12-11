@@ -190,6 +190,7 @@ func (s *RelayServer) handleKiroOAuthPoll(w http.ResponseWriter, r *http.Request
 	}
 	acc.IsActive = true
 	s.cm.AddAccount(accID, acc)
+	s.syncHermesConfig()
 
 	_ = json.NewEncoder(w).Encode(map[string]any{
 		"status":  "connected",

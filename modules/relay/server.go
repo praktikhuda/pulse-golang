@@ -1239,6 +1239,7 @@ func (s *RelayServer) handleApiAccountToggle(w http.ResponseWriter, r *http.Requ
 
 	acc.IsActive = req.IsActive
 	s.cm.AddAccount(req.AccountID, acc)
+	s.syncHermesConfig()
 
 	s.writeJSON(w, http.StatusOK, map[string]any{
 		"status":     "ok",
@@ -1269,6 +1270,7 @@ func (s *RelayServer) handleApiAccountDelete(w http.ResponseWriter, r *http.Requ
 		s.writeError(w, http.StatusNotFound, "account_not_found", "Account not found")
 		return
 	}
+	s.syncHermesConfig()
 
 	s.writeJSON(w, http.StatusOK, map[string]any{
 		"status":     "deleted",
@@ -1349,6 +1351,7 @@ func (s *RelayServer) handleApiAccountAdd(w http.ResponseWriter, r *http.Request
 		IsActive: true,
 		Models:   req.Models,
 	})
+	s.syncHermesConfig()
 
 	s.writeJSON(w, http.StatusOK, map[string]any{
 		"status":     "ok",

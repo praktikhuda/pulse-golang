@@ -208,6 +208,7 @@ func (s *RelayServer) handleCodexOAuthCallback(w http.ResponseWriter, r *http.Re
 	}
 	acc.IsActive = true
 	s.cm.AddAccount(accID, acc)
+	s.syncHermesConfig()
 
 	_ = json.NewEncoder(w).Encode(map[string]any{
 		"status":  "connected",
