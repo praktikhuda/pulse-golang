@@ -181,7 +181,23 @@ func (s *RelayServer) handleCodexOAuthCallback(w http.ResponseWriter, r *http.Re
 		email = "codex-oauth"
 	}
 
-	accID := "codex_1"
+	allAccs := s.cm.GetAllAccounts()
+	accID := ""
+	for id, existing := range allAccs {
+		if existing.Provider == "codex" && existing.Email == email {
+			accID = id
+			break
+		}
+	}
+	if accID == "" {
+		for i := 1; ; i++ {
+			candidate := fmt.Sprintf("codex_%d", i)
+			if _, exists := allAccs[candidate]; !exists {
+				accID = candidate
+				break
+			}
+		}
+	}
 	acc, _ := s.cm.GetAccount(accID)
 	acc.Kode = "cx"
 	acc.Provider = "codex"
